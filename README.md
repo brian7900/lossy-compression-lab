@@ -1,21 +1,35 @@
 # Lossy Compression Lab: Teacher Guide
 
-A lossy compression lab for AP Computer Science Principles (Unit 1, Digital Information). It's the second half of the Compression Lab: the [Lossless Compression lab](https://brian7900.github.io/compression-lab/) comes first, and the two pages link to each other. It's a plain website (HTML, CSS and JavaScript) hosted free on GitHub Pages.
+A lossy compression lab for AP Computer Science Principles (Unit 1, Digital Information). It's a plain website (HTML, CSS and JavaScript) hosted free on GitHub Pages.
 
 **Live page:** https://brian7900.github.io/lossy-compression-lab/
 
 **You never need to touch the code.** Everything students read comes from the four files in the `content` folder. Change one, commit, and the page updates within a couple of minutes.
 
-**Privacy:** students' scenario choices and quiz answers are saved only in their own browser. There are no logins or accounts, nothing is sent anywhere, and the page makes no requests to other websites. A photo a student opens with **Use your own photo** stays on their device: it's never uploaded or saved. Students can wipe their answers with **Reset my progress** at the bottom of the page.
+**Privacy:** students' scenario choices and quiz answers are saved only in their own browser. There are no logins or accounts, and the page sends nothing anywhere. A picture a student opens, pastes or loads from a link is only shown in their browser: it's never uploaded or saved. Students can wipe their answers with **Reset my progress** at the bottom of the page.
+
+**Pictures from the web:** when a student pastes an image address, their browser downloads that picture straight from the website it's on, the same as visiting the site. That's the only time the page contacts another website, and only when a student asks it to. Your school's web filter applies as usual.
 
 ---
 
 ## What's on the page
 
 1. **Warm-up: can you still read it?** A squeezer keeps the first letter of every word and drops the vowels from the rest, and shows the bytes saved. Some examples squeeze to the same result (bat, bet and boat all become "bt"), which sets up why this is lossy.
-2. **Image lab.** Students pick a picture (or their own photo) and drag the **block size** slider. Each block of pixels is stored as one color, the average of its pixels. The page shows the original and compressed pictures side by side, the bytes for each (3 bytes per color), and the math. **Mystery mode** hides the original and its name and starts at the biggest blocks, so a partner can try to guess the picture.
+2. **Image lab.** Students pick a picture and drag the **block size** slider. They can use one of the built-in pictures, **paste the address of a picture they found online**, paste a picture they copied, or open their own photo. Each block of pixels is stored as one color, the average of its pixels. The page shows the original and compressed pictures side by side, the bytes for each (3 bytes per color), and the math. **Mystery mode** hides the original and its name and starts at the biggest blocks, so a partner can try to guess the picture.
 3. **Lossless or lossy?** Eight situations. Students pick one, then see what most people would choose and why.
 4. **Check your understanding.** Six multiple-choice questions with an explanation for every choice. Each question locks after the first answer, which is what counts toward the score. **Try the questions again** clears just the quiz.
+
+### Pictures from the web
+
+To use a picture they found online, students right-click it (two-finger click on a Chromebook or Mac trackpad), choose **Copy image address**, and paste it into **Picture from the web**. Pasting loads it right away. Other ways that work:
+
+- **Copy image** instead of the address, then press Ctrl+V (⌘+V on a Mac) anywhere on the page.
+- A link copied from a Google Images or Bing Images result is turned into the picture's own address automatically.
+- Save the picture, then click **Use your own photo**.
+
+If a picture won't load, the page explains why. The usual reasons are that the student copied the web page's address instead of the image's, or that the website blocks its pictures from appearing on other sites. Trying another picture, or saving it and using **Use your own photo**, fixes both.
+
+Some websites let the page show their picture but not read its pixels one by one. For those, the page pixelates by shrinking the picture to one pixel per block and stretching it back up, which looks almost the same. The byte counts are exactly the same either way.
 
 ### A note on "block size"
 
@@ -85,4 +99,5 @@ tools/check.mjs          checks the content files and the math: run `node tools/
 - Pictures: cat by Stéfan van der Walt (CC0), espresso by Rachel Michetti (CC0), rocket launch by SpaceX (public domain), Hubble Ultra Deep Field by NASA (public domain), all from the scikit-image sample collection. The eye chart and the beach sunset were made for this page.
 - Fonts: [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) (Braille Institute) and [JetBrains Mono](https://www.jetbrains.com/lp/mono/), under the SIL Open Font License; the licenses are in `assets/fonts/`.
 - [js-yaml](https://github.com/nodeca/js-yaml) 4.1.0, MIT License, in `assets/vendor/`.
+- Pictures students load from the web belong to whoever made them. They're only shown in that student's browser and never published here.
 - The activities follow the ideas of Code.org's CS Principles Unit 1, Lesson 10 (Lossy Compression). The sentences, situations and questions are original; no Code.org code, text or media is used.

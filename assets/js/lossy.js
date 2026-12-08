@@ -50,3 +50,24 @@ export function formatPct(p) {
   return `${Object.is(r, -0) ? 0 : r}%`;
 }
 export const commas = n => Number(n).toLocaleString('en-US');
+
+// Turn what a student pasted into the address of a picture.
+// Search-result links from Google Images (imgurl=) and Bing (mediaurl=) are unwrapped to the picture itself.
+// (Browsers load http:// pictures over https:// on their own when the page is https.)
+export function imageAddress(raw) {
+  const s = String(raw ?? '').trim();
+  if (!s) return { error: 'Paste an image address first.' };
+  if (/^data:image\//i.test(s)) return { url: s, host: '' };
+  let u;
+  try { u = new URL(s); } catch { return { error: 'That doesn\'t look like a web address. It should start with https://' }; }
+  if (!/^https?:$/.test(u.protocol)) return { error: 'The address should start with https://' };
+  for (const key of ['imgurl', 'mediaurl']) {
+    const inner = u.searchParams.get(key);
+    if (!inner) continue;
+    try {
+      const v = new URL(inner);
+      if (/^https?:$/.test(v.protocol)) { u = v; break; }
+    } catch { /* not a link, keep the original */ }
+  }
+  return { url: u.href, host: u.hostname.replace(/^www\./, '') };
+}

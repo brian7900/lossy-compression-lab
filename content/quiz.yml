@@ -12,7 +12,7 @@ questions:
     prompt: Which statement best describes lossy compression?
     choices:
       - text: It makes a file smaller, and the original can always be rebuilt exactly.
-        why: That describes lossless compression, like the dictionary in the Lossless Compression lab.
+        why: That describes lossless compression. Lossy compression can't promise an exact copy.
       - text: It makes a file smaller by throwing away some information, so only an approximation of the original can be rebuilt.
         why: Right. The information that's thrown away is gone for good, so the result can only be close to the original.
       - text: It makes a file bigger so that the data is less likely to be damaged.
@@ -44,7 +44,7 @@ questions:
       - text: makes the file bigger.
         why: Both kinds of compression aim to make data smaller.
       - text: can only shrink data that has repeated patterns.
-        why: Pattern-finding is how the lossless dictionary works. Lossy compression can shrink data with no repeats by dropping detail.
+        why: Finding repeated patterns is how many lossless methods work. Lossy compression can shrink data with no repeats by dropping detail.
     answer: A
 
   - id: choose-lossless
@@ -61,16 +61,16 @@ questions:
     answer: D
 
   - id: redundancy
-    prompt: Two text files are each 10,000 bytes. File 1 is the word "ha" and a space, repeated over and over. File 2 is random letters. Using the dictionary method from the Lossless Compression lab, which file can be compressed more?
+    prompt: Two text files are each 10,000 bytes. File 1 is the word "ha" and a space, repeated over and over. File 2 is random letters. Using a lossless method that replaces repeated patterns with short symbols, which file can be compressed more?
     choices:
       - text: File 2, because random letters hold more information
-        why: Random letters have almost no repeated patterns, so the dictionary method can barely shrink them.
+        why: Random letters have almost no repeated patterns, so a pattern-replacing method can barely shrink them.
       - text: File 1, because it repeats the same pattern over and over
         why: Right. How much a file shrinks depends on how much repetition it has, and File 1 is almost all repetition.
       - text: Both the same, because they're the same size
         why: Starting size doesn't decide it. The amount of repetition in the data does.
       - text: Neither, because text files can't be compressed
-        why: Text compresses well when it repeats. You did it in the Lossless Compression lab.
+        why: Text compresses well when it repeats, like a song's chorus or a word used again and again.
     answer: B
 
   - id: squeezer

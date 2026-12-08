@@ -1,6 +1,6 @@
 // Lossy Compression lab: warm-up squeezer, image lab, lossless-or-lossy cards and a short quiz.
 import { load as yamlLoad, CORE_SCHEMA } from '../vendor/js-yaml.mjs';
-import { squeeze, byteLength, BLOCK_SIZES, imageBytes, pixelate, percentSmaller, formatPct, commas } from './lossy.js';
+import { squeeze, byteLength, BLOCK_SIZES, imageBytes, pixelate, percentSmaller, formatPct, commas, imageAddress } from './lossy.js';
 import * as store from './store.js';
 
 const $ = id => document.getElementById(id);
@@ -60,7 +60,7 @@ function setupWarmUp(data) {
 
 // ---------- 2. Image lab ----------
 const lab = {
-  images: [], own: null, current: null, width: 0, height: 0, original: null,
+  images: [], own: null, web: null, current: null, width: 0, height: 0, original: null, loadToken: 0,
   orig: $('orig-canvas'), comp: $('comp-canvas'), select: $('img-select'), slider: $('block'),
 };
 
@@ -70,19 +70,47 @@ function setupImageLab(data) {
   lab.select.addEventListener('change', () => chooseImage(lab.select.value));
   lab.slider.addEventListener('input', renderCompressed);
   $('own-btn').addEventListener('click', () => $('own-file').click());
-  $('own-file').addEventListener('change', e => { const f = e.target.files?.[0]; if (f) useOwnPhoto(f); e.target.value = ''; });
+  $('own-file').addEventListener('change', e => { const f = e.target.files?.[0]; if (f) useOwnPhoto(f, 'Your photo'); e.target.value = ''; });
   $('mystery').addEventListener('change', e => setMystery(e.target.checked));
+
+  // Pictures from the web: type or paste an address, then Load (pasting loads it right away).
+  const url = $('img-url');
+  $('url-btn').addEventListener('click', () => loadWebImage(url.value));
+  url.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); loadWebImage(url.value); } });
+  url.addEventListener('paste', e => {
+    if (pastedImage(e)) return;
+    setTimeout(() => loadWebImage(url.value), 0);
+  });
+  // A copied picture (not its address) can be pasted anywhere on the page.
+  document.addEventListener('paste', e => {
+    if (e.target === url) return;
+    const file = pastedImage(e);
+    if (file) { e.preventDefault(); useOwnPhoto(file, 'Pasted picture'); }
+  });
+
   if (lab.images.length) chooseImage('0');
   else $('img-credit').textContent = 'No pictures to show yet. Add some to content/images.yml.';
 }
 
+function pastedImage(e) {
+  const item = [...(e.clipboardData?.items || [])].find(i => i.kind === 'file' && i.type.startsWith('image/'));
+  const file = item?.getAsFile();
+  if (file && e.target === $('img-url')) { e.preventDefault(); useOwnPhoto(file, 'Pasted picture'); }
+  return file || null;
+}
+
 function buildImageSelect() {
+  const yours = [
+    lab.own && `<option value="own">${esc(lab.own.title)}</option>`,
+    lab.web && '<option value="web">Picture from the web</option>',
+  ].filter(Boolean).join('');
   lab.select.innerHTML = lab.images.map((im, i) => `<option value="${i}">${esc(im.title)}</option>`).join('')
-    + (lab.own ? '<optgroup label="Yours"><option value="own">Your photo</option></optgroup>' : '');
+    + (yours ? `<optgroup label="Yours">${yours}</optgroup>` : '');
 }
 
 function chooseImage(value) {
   if (value === 'own' && lab.own) { lab.current = lab.own; drawOriginal(lab.own.img); return; }
+  if (value === 'web' && lab.web) { lab.current = lab.web; drawOriginal(lab.web.img); return; }
   const im = lab.images[Number(value)] || lab.images[0];
   const img = new Image();
   img.onload = () => { if (lab.current === im) drawOriginal(img); };
@@ -91,21 +119,61 @@ function chooseImage(value) {
   img.src = im.file;
 }
 
-function useOwnPhoto(file) {
+function showPicked(slot) {
+  buildImageSelect();
+  lab.select.value = slot;
+  chooseImage(slot);
+  document.querySelector('.pics').scrollIntoView({ block: 'nearest' });
+}
+
+function useOwnPhoto(file, title) {
   const url = URL.createObjectURL(file);
   const img = new Image();
   img.onload = () => {
-    lab.own = { title: 'Your photo', credit: 'Your photo stays on your device.', img };
-    buildImageSelect();
-    lab.select.value = 'own';
-    chooseImage('own');
+    lab.own = { title, credit: `${title}. It stays on your device.`, img };
+    showPicked('own');
+    setStatus('', '');
     URL.revokeObjectURL(url);
   };
-  img.onerror = () => { URL.revokeObjectURL(url); $('img-credit').textContent = 'That file isn\'t a picture this browser can open. Try a JPG or PNG.'; };
+  img.onerror = () => { URL.revokeObjectURL(url); setStatus('That file isn\'t a picture this browser can open. Try a JPG or PNG.', 'bad'); };
   img.src = url;
 }
 
-// Draw the picture at its working size (longest side at most 480 pixels) and keep its pixels.
+function setStatus(text, kind) {
+  const s = $('url-status');
+  s.hidden = !text;
+  s.textContent = text;
+  s.className = `url-status${kind ? ` ${kind}` : ''}`;
+}
+
+// Load a picture from another website. First ask the website to let the page read the picture's pixels;
+// if it won't, load it anyway: it can still be shown and pixelated, just not read pixel by pixel.
+function loadWebImage(raw) {
+  const addr = imageAddress(raw);
+  if (addr.error) { setStatus(addr.error, 'bad'); return; }
+  const token = ++lab.loadToken;
+  setStatus('Loading the picture…', '');
+  const tryLoad = cors => new Promise((resolve, reject) => {
+    const img = new Image();
+    if (cors) img.crossOrigin = 'anonymous';
+    img.referrerPolicy = 'no-referrer';
+    const timer = setTimeout(() => { img.src = ''; reject(new Error('timeout')); }, 15000);
+    img.onload = () => { clearTimeout(timer); img.naturalWidth ? resolve(img) : reject(new Error('empty')); };
+    img.onerror = () => { clearTimeout(timer); reject(new Error('error')); };
+    img.src = addr.url;
+  });
+  tryLoad(true).catch(() => tryLoad(false)).then(img => {
+    if (token !== lab.loadToken) return;
+    lab.web = { title: 'Picture from the web', credit: addr.host ? `Picture from ${addr.host}. It's only shown in your browser.` : 'Picture from a pasted link.', img };
+    showPicked('web');
+    setStatus('Loaded! Now drag the block size slider.', 'good');
+  }).catch(() => {
+    if (token !== lab.loadToken) return;
+    setStatus('That link didn\'t load as a picture. Make sure you copied the image address (it often ends in .jpg, .png or .webp), not the address of the web page. Some websites block their pictures from other sites: if so, try another picture, or save it and click Use your own photo.', 'bad');
+  });
+}
+
+// Draw the picture at its working size (longest side at most 480 pixels) and keep its pixels if the browser allows it.
 function drawOriginal(img) {
   const scale = Math.min(1, MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight));
   const w = Math.max(1, Math.round(img.naturalWidth * scale)), h = Math.max(1, Math.round(img.naturalHeight * scale));
@@ -114,7 +182,7 @@ function drawOriginal(img) {
   const ctx = lab.orig.getContext('2d', { willReadFrequently: true });
   ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(img, 0, 0, w, h);
-  lab.original = ctx.getImageData(0, 0, w, h);
+  try { lab.original = ctx.getImageData(0, 0, w, h); } catch { lab.original = null; } // the website didn't allow reading pixels
   $('orig-cap').textContent = `${w} × ${h} pixels`;
   $('img-credit').textContent = lab.current?.credit ? `Picture: ${lab.current.credit}` : '';
   renderCompressed();
@@ -124,13 +192,19 @@ function renderCompressed() {
   const block = BLOCK_SIZES[Number(lab.slider.value)] || 1;
   $('block-out').textContent = block === 1 ? '1 × 1 (none)' : `${block} × ${block}`;
   lab.slider.setAttribute('aria-valuetext', block === 1 ? 'No compression' : `${block} by ${block} pixel blocks`);
-  if (!lab.original) return;
+  if (!lab.width) return;
   const { width: w, height: h } = lab;
-  const ctx = lab.comp.getContext('2d');
-  if (block === 1) ctx.putImageData(lab.original, 0, 0);
-  else ctx.putImageData(new ImageData(pixelate(lab.original.data, w, h, block), w, h), 0, 0);
-
   const cols = Math.ceil(w / block), rows = Math.ceil(h / block);
+  const ctx = lab.comp.getContext('2d');
+  if (block === 1) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.drawImage(lab.orig, 0, 0);
+  } else if (lab.original) {
+    ctx.putImageData(new ImageData(pixelate(lab.original.data, w, h, block), w, h), 0, 0);
+  } else {
+    shrinkAndGrow(ctx, w, h, cols, rows);
+  }
+
   const orig = imageBytes(w, h, 1), comp = imageBytes(w, h, block);
   $('comp-cap').textContent = block === 1 ? 'same as the original' : `${cols} × ${rows} blocks`;
   $('img-pct').textContent = formatPct(percentSmaller(orig, comp));
@@ -143,10 +217,33 @@ function renderCompressed() {
     : `Each ${block} × ${block} block (${block * block} pixels) becomes 1 color: <strong>${cols} × ${rows}</strong> blocks × 3 bytes = <strong>${commas(comp)}</strong> bytes.`;
 }
 
+// For pictures whose pixels can't be read: shrink the picture to one pixel per block by halving it
+// step by step (each step averages 2 × 2 pixels), then stretch it back up without smoothing.
+function shrinkAndGrow(ctx, w, h, cols, rows) {
+  let src = lab.orig, sw = w, sh = h;
+  while (sw / 2 >= cols && sh / 2 >= rows) {
+    const half = document.createElement('canvas');
+    half.width = Math.max(cols, Math.round(sw / 2)); half.height = Math.max(rows, Math.round(sh / 2));
+    const hc = half.getContext('2d');
+    hc.imageSmoothingQuality = 'high';
+    hc.drawImage(src, 0, 0, sw, sh, 0, 0, half.width, half.height);
+    src = half; sw = half.width; sh = half.height;
+  }
+  const small = document.createElement('canvas');
+  small.width = cols; small.height = rows;
+  const sc = small.getContext('2d');
+  sc.imageSmoothingQuality = 'high';
+  sc.drawImage(src, 0, 0, sw, sh, 0, 0, cols, rows);
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0, 0, w, h);
+  ctx.drawImage(small, 0, 0, cols, rows, 0, 0, cols * (w / cols), rows * (h / rows));
+}
+
 function setMystery(on) {
   $('hidden-pic').hidden = !on;
   $('pick-label').hidden = on;
   $('mystery-name').hidden = !on;
+  $('web-row').hidden = on;
   $('orig-cap').hidden = on;
   $('img-credit').hidden = on;
   if (on) { lab.slider.value = String(BLOCK_SIZES.length - 1); renderCompressed(); }

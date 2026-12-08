@@ -1,4 +1,4 @@
-/* Compression Lab: Lossy Compression. Same look as the Lossless lab and the AP CSP Study Guide:
+/* Lossy Compression Lab. Same look as the AP CSP Study Guide:
    white ground, beni crimson for actions and marks, pale rose fields, warm red-black ink.
    Atkinson Hyperlegible for reading text, JetBrains Mono (no ligatures) for squeezed text. */
 
@@ -67,10 +67,6 @@ p { margin: 0 0 0.8em; }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; color: var(--ink); text-decoration: none; margin-right: auto; white-space: nowrap; }
 .brand-mark { width: 30px; height: 30px; color: var(--brand); flex: none; }
 .bm-fill { fill: var(--on-brand); }
-.labs { display: flex; gap: 2px; }
-.labs a { color: var(--ink); text-decoration: none; padding: 8px 12px; border-radius: 8px; font-size: 16px; }
-.labs a:hover { background: var(--field); }
-.labs a[aria-current="page"] { background: var(--field-2); color: var(--brand); font-weight: 700; }
 .icon-btn { display: inline-grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; flex: none; }
 .icon-btn:hover { background: var(--field); }
 .ic { width: 20px; height: 20px; flex: none; }
@@ -133,6 +129,16 @@ input[type="range"] { width: 100%; accent-color: var(--brand); height: 28px; }
 .check { display: flex; align-items: flex-start; gap: 10px; font-size: 16px; cursor: pointer; }
 .check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--brand); flex: none; }
 .own-note { margin: -6px 0 0; }
+.web-row { display: grid; gap: 6px; }
+.web-row .field-label { margin: 0; }
+.url-box { display: flex; gap: 8px; }
+.url-box input { flex: 1 1 auto; font: inherit; font-size: 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--ink-3); border-radius: 10px; padding: 8px 12px; min-height: 44px; }
+.url-box input:focus { border-color: var(--brand); }
+.help { margin: 0; }
+.help kbd { font-family: var(--font); font-size: 0.9em; background: var(--field-2); padding: 0.05em 0.35em; border-radius: 4px; border: 1px solid var(--line); }
+.url-status { margin: 0; padding: 8px 12px; border-radius: 8px; font-size: 15px; background: var(--field-2); }
+.url-status.bad { background: var(--bad-bg); color: var(--bad); }
+.url-status.good { background: var(--good-bg); color: var(--good); }
 
 .pics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .pic { margin: 0; }
@@ -208,8 +214,7 @@ input[type="range"] { width: 100%; accent-color: var(--brand); height: 28px; }
 }
 @media (max-width: 520px) {
   .lede { font-size: 17px; }
-  .labs a { padding: 8px 9px; }
-  .brand span { display: none; }
+  .url-box .btn { padding: 8px 12px; }
   .pick, .mystery-name { flex-basis: 100%; }
   .pick-row .btn { flex: 1 1 auto; }
   .slider-row { grid-template-columns: minmax(0, 1fr) auto; }

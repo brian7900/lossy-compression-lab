@@ -2,7 +2,7 @@
 // (Needs Node.js 18 or newer. Students never see this file.)
 import { readFileSync, existsSync } from 'node:fs';
 import { load as yamlLoad, CORE_SCHEMA } from '../assets/vendor/js-yaml.mjs';
-import { squeeze, imageBytes, pixelate, percentSmaller, formatPct } from '../assets/js/lossy.js';
+import { squeeze, imageBytes, pixelate, percentSmaller, formatPct, imageAddress } from '../assets/js/lossy.js';
 
 let failures = 0;
 const ok = (cond, msg) => { if (!cond) { failures++; console.log('FAIL', msg); } };
@@ -27,7 +27,15 @@ eq(formatPct(percentSmaller(360000, 22500)), '93.8%', 'percent smaller');
   eq(new Set([0, 4, 8, 12].map(i => out.slice(i, i + 3).join(','))).size, 1, 'whole block one color');
 }
 
-// 3. Content files.
+// 3. Pasted picture links.
+eq(imageAddress('https://upload.wikimedia.org/a/b.jpg').url, 'https://upload.wikimedia.org/a/b.jpg', 'plain image link');
+eq(imageAddress('  http://example.com/cat.png ').url, 'http://example.com/cat.png', 'spaces trimmed');
+eq(imageAddress('https://www.google.com/imgres?imgurl=https%3A%2F%2Fexample.org%2Fx.jpg&imgrefurl=https%3A%2F%2Fexample.org').url, 'https://example.org/x.jpg', 'Google Images link unwrapped');
+eq(imageAddress('https://www.bing.com/images/search?q=cat&mediaurl=https%3a%2f%2fexample.net%2fy.png').url, 'https://example.net/y.png', 'Bing link unwrapped');
+eq(imageAddress('data:image/png;base64,AAAA').url, 'data:image/png;base64,AAAA', 'data link kept');
+ok(imageAddress('').error && imageAddress('cat picture').error && imageAddress('file:///C:/cat.jpg').error, 'bad links get a message');
+
+// 4. Content files.
 const warm = read('content/warm-up.yml');
 ok(Array.isArray(warm.examples) && warm.examples.length, 'warm-up.yml has examples');
 for (const e of warm.examples) ok(typeof e.text === 'string' && e.text.trim(), 'every warm-up example has text');

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Compression Lab: Lossy Compression</title>
-<meta name="description" content="Squeeze text, pixelate pictures and decide when lossy compression is worth it. A lossy compression lab for AP Computer Science Principles.">
+<title>Lossy Compression Lab</title>
+<meta name="description" content="Squeeze text, pixelate pictures from the web or your own photos, and decide when lossy compression is worth it. A lossy compression lab for AP Computer Science Principles.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/site.css">
@@ -15,12 +15,8 @@
   <div class="top-in">
     <a class="brand" href="./">
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><rect x="7" y="7" width="8" height="8" rx="1" class="bm-fill"/><rect x="17" y="7" width="8" height="8" rx="1" class="bm-fill" opacity=".55"/><rect x="7" y="17" width="8" height="8" rx="1" class="bm-fill" opacity=".55"/><rect x="17" y="17" width="8" height="8" rx="1" class="bm-fill" opacity=".8"/></svg>
-      <span>Compression Lab</span>
+      <span>Lossy Compression Lab</span>
     </a>
-    <nav class="labs" aria-label="Compression labs">
-      <a href="https://brian7900.github.io/compression-lab/">Lossless</a>
-      <a href="./" aria-current="page">Lossy</a>
-    </nav>
     <button id="theme-btn" class="icon-btn" type="button"><span class="sr-only">Change theme</span></button>
   </div>
 </header>
@@ -79,13 +75,22 @@
           <button id="own-btn" class="btn" type="button">Use your own photo</button>
           <input id="own-file" type="file" accept="image/*" hidden>
         </div>
+        <div class="web-row" id="web-row">
+          <label class="field-label" for="img-url">Picture from the web</label>
+          <div class="url-box">
+            <input type="url" id="img-url" placeholder="Paste an image address, like https://…/picture.jpg" autocomplete="off" spellcheck="false" inputmode="url">
+            <button id="url-btn" class="btn" type="button">Load</button>
+          </div>
+          <p class="muted small help">Find a picture online, right-click it and choose <strong>Copy image address</strong>, then paste it here. Or right-click and choose <strong>Copy image</strong>, then press <kbd>Ctrl</kbd>+<kbd>V</kbd> (<kbd>⌘</kbd>+<kbd>V</kbd> on a Mac) anywhere on this page.</p>
+          <p class="url-status" id="url-status" role="status" hidden></p>
+        </div>
         <div class="slider-row">
           <label for="block" class="field-label">Block size</label>
           <input type="range" id="block" min="0" max="13" step="1" value="0" aria-describedby="block-out">
           <output id="block-out" for="block"></output>
         </div>
         <label class="check"><input type="checkbox" id="mystery"> Mystery mode: hide the original and its name, so a partner can guess the picture</label>
-        <p class="muted small own-note">Your own photo stays on your device. It's never uploaded or saved.</p>
+        <p class="muted small own-note">Pictures you load are only shown in your browser. They're never uploaded or saved.</p>
       </div>
 
       <div class="pics">
@@ -162,6 +167,6 @@
     <button id="reset-btn" type="button" class="btn btn-small btn-quiet">Reset my progress</button>
   </div>
 </footer>
-<noscript><p class="noscript">The Compression Lab needs JavaScript turned on.</p></noscript>
+<noscript><p class="noscript">The Lossy Compression Lab needs JavaScript turned on.</p></noscript>
 </body>
 </html>
