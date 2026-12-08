@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Compression Lab: Lossy Compression</title>
+<meta name="description" content="Squeeze text, pixelate pictures and decide when lossy compression is worth it. A lossy compression lab for AP Computer Science Principles.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/atkinson-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<script type="module" src="assets/js/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="./">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="currentColor"/><rect x="7" y="7" width="8" height="8" rx="1" class="bm-fill"/><rect x="17" y="7" width="8" height="8" rx="1" class="bm-fill" opacity=".55"/><rect x="7" y="17" width="8" height="8" rx="1" class="bm-fill" opacity=".55"/><rect x="17" y="17" width="8" height="8" rx="1" class="bm-fill" opacity=".8"/></svg>
+      <span>Compression Lab</span>
+    </a>
+    <nav class="labs" aria-label="Compression labs">
+      <a href="https://brian7900.github.io/compression-lab/">Lossless</a>
+      <a href="./" aria-current="page">Lossy</a>
+    </nav>
+    <button id="theme-btn" class="icon-btn" type="button"><span class="sr-only">Change theme</span></button>
+  </div>
+</header>
+
+<div id="content-errors" class="content-errors" role="alert" hidden></div>
+
+<main id="main">
+  <section class="head">
+    <div class="head-in">
+      <p class="eyebrow">AP CSP · Digital Information</p>
+      <h1>Lossy Compression</h1>
+      <p class="lede">Lossy compression makes files much smaller by throwing some information away for good. The trick is deciding how much you can lose before anyone notices, or before it matters.</p>
+      <ol class="steps">
+        <li><a href="#warm-up"><span class="n">1</span> Warm-up</a></li>
+        <li><a href="#image-lab"><span class="n">2</span> Image lab</a></li>
+        <li><a href="#decide"><span class="n">3</span> Lossless or lossy?</a></li>
+        <li><a href="#check"><span class="n">4</span> Check your understanding</a></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 1. Warm-up -->
+  <section class="sec" id="warm-up" aria-labelledby="warm-up-h">
+    <div class="sec-in">
+      <h2 id="warm-up-h"><span class="n">1</span> Warm-up: can you still read it?</h2>
+      <p class="sec-lede">This squeezer keeps the first letter of every word and throws away the vowels (a, e, i, o, u) from the rest. Try the examples, then type your own sentence.</p>
+      <div class="warm">
+        <div class="panel">
+          <label class="field-label" for="squeeze-in">Your sentence</label>
+          <textarea id="squeeze-in" rows="3" maxlength="500" spellcheck="false"></textarea>
+          <div class="examples" id="examples" aria-label="Example sentences"></div>
+        </div>
+        <div class="panel squeezed">
+          <p class="field-label">Squeezed</p>
+          <p class="mono-out" id="squeeze-out" aria-live="polite"></p>
+          <p class="squeeze-note" id="squeeze-note" hidden></p>
+          <p class="squeeze-stats" id="squeeze-stats"></p>
+        </div>
+      </div>
+      <p class="think"><strong>Think about it:</strong> could someone who never saw your sentence rebuild it exactly from the squeezed version? Every time?</p>
+    </div>
+  </section>
+
+  <!-- 2. Image lab -->
+  <section class="sec sec-tint" id="image-lab" aria-labelledby="image-lab-h">
+    <div class="sec-in">
+      <h2 id="image-lab-h"><span class="n">2</span> Image lab</h2>
+      <p class="sec-lede">Pixelating is lossy compression. The picture is split into square blocks, and each block is stored as just one color: the average of its pixels. Bigger blocks mean fewer colors to store, so a smaller file, but more detail is lost for good.</p>
+
+      <div class="img-controls panel">
+        <div class="pick-row">
+          <label class="pick" for="img-select" id="pick-label"><span>Picture</span>
+            <select id="img-select"></select>
+          </label>
+          <p class="mystery-name" id="mystery-name" hidden>Mystery picture</p>
+          <button id="own-btn" class="btn" type="button">Use your own photo</button>
+          <input id="own-file" type="file" accept="image/*" hidden>
+        </div>
+        <div class="slider-row">
+          <label for="block" class="field-label">Block size</label>
+          <input type="range" id="block" min="0" max="13" step="1" value="0" aria-describedby="block-out">
+          <output id="block-out" for="block"></output>
+        </div>
+        <label class="check"><input type="checkbox" id="mystery"> Mystery mode: hide the original and its name, so a partner can guess the picture</label>
+        <p class="muted small own-note">Your own photo stays on your device. It's never uploaded or saved.</p>
+      </div>
+
+      <div class="pics">
+        <figure class="pic panel">
+          <figcaption><strong>Original</strong> <span class="muted" id="orig-cap"></span></figcaption>
+          <div class="canvas-box"><canvas id="orig-canvas" aria-label="Original picture"></canvas><div class="hidden-pic" id="hidden-pic" hidden><span>?</span>Hidden in mystery mode</div></div>
+        </figure>
+        <figure class="pic panel">
+          <figcaption><strong>Compressed</strong> <span class="muted" id="comp-cap"></span></figcaption>
+          <div class="canvas-box"><canvas id="comp-canvas" aria-label="Compressed picture"></canvas></div>
+        </figure>
+      </div>
+
+      <div class="panel img-score" aria-live="polite" aria-atomic="true">
+        <div class="score-main">
+          <p class="pct-label">Smaller by</p>
+          <p class="pct" id="img-pct">0%</p>
+        </div>
+        <div class="score-bars">
+          <div class="bar-row">
+            <span class="bar-label">Original</span>
+            <span class="bar"><span class="seg seg-orig" id="img-bar-orig"></span></span>
+            <span class="bar-num" id="img-num-orig"></span>
+          </div>
+          <div class="bar-row">
+            <span class="bar-label">Compressed</span>
+            <span class="bar"><span class="seg seg-text" id="img-bar-comp"></span></span>
+            <span class="bar-num" id="img-num-comp"></span>
+          </div>
+          <p class="sum" id="img-math"></p>
+        </div>
+      </div>
+      <p class="credit muted small" id="img-credit"></p>
+
+      <div class="think">
+        <p><strong>Think about it:</strong></p>
+        <ul>
+          <li>As the blocks get bigger, what happens to the picture? What happens to the file size?</li>
+          <li>What's the biggest block size where you can still tell what the picture is? Is it the same for every picture?</li>
+          <li>Try the eye chart. Which details disappear first?</li>
+          <li>Turn on mystery mode, pick a picture, and see how small your partner can go and still guess it.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Lossless or lossy? -->
+  <section class="sec" id="decide" aria-labelledby="decide-h">
+    <div class="sec-in">
+      <h2 id="decide-h"><span class="n">3</span> Lossless or lossy?</h2>
+      <p class="sec-lede">For each situation, pick the kind of compression you'd use. There isn't always one right answer, so read the reasoning either way.</p>
+      <div class="cards" id="scenarios"></div>
+      <p class="tally muted" id="scenario-tally"></p>
+    </div>
+  </section>
+
+  <!-- 4. Check your understanding -->
+  <section class="sec sec-tint" id="check" aria-labelledby="check-h">
+    <div class="sec-in narrow">
+      <h2 id="check-h"><span class="n">4</span> Check your understanding</h2>
+      <p class="sec-lede">Pick an answer to see whether it's right and why. Your first answer to each question counts toward your score.</p>
+      <ol class="quiz" id="quiz"></ol>
+      <div class="quiz-foot">
+        <p class="quiz-score" id="quiz-score" aria-live="polite"></p>
+        <button id="quiz-reset" class="btn btn-small btn-quiet" type="button">Try the questions again</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p id="save-note">Your answers are saved only in this browser. Nothing is sent anywhere.</p>
+    <button id="reset-btn" type="button" class="btn btn-small btn-quiet">Reset my progress</button>
+  </div>
+</footer>
+<noscript><p class="noscript">The Compression Lab needs JavaScript turned on.</p></noscript>
+</body>
+</html>

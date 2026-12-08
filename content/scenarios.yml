@@ -1,0 +1,46 @@
+# "Lossless or lossy?" situations.
+#   id:        a short name with no spaces (used to save the student's choice)
+#   situation: what the student reads
+#   best:      lossless or lossy (what most people would choose)
+#   why:       the reasoning, shown after the student picks
+
+scenarios:
+  - id: vacation-photos
+    situation: You're sending 30 vacation photos to your grandma over slow hotel Wi-Fi. She'll look at them on her phone.
+    best: lossy
+    why: Speed and file size matter most here. On a phone screen, your grandma won't notice the small details that lossy compression throws away.
+
+  - id: x-ray
+    situation: A doctor is sending an X-ray to a specialist, who will look for a hairline crack in a bone.
+    best: lossless
+    why: The tiny detail is the whole point. Lossy compression could blur the crack away, so the specialist needs every pixel exactly as it was.
+
+  - id: live-game
+    situation: A streaming app is showing a live soccer match to millions of phones at the same time.
+    best: lossy
+    why: The video has to arrive right away for millions of people. Viewers barely notice the lost detail, but they would definitely notice the video freezing.
+
+  - id: program-code
+    situation: You're emailing your JavaScript program to a teammate so they can keep working on it.
+    best: lossless
+    why: Change or lose a single character, like a semicolon or a quotation mark, and the program might not run. Code and text have to come back exactly.
+
+  - id: study-music
+    situation: A music app streams songs while you study.
+    best: lossy
+    why: Most listeners can't hear the difference, and smaller files stream faster and use less data. That's why music apps usually stream lossy versions.
+
+  - id: grades
+    situation: Your school stores every student's grades and attendance records.
+    best: lossless
+    why: There's no "close enough" for a grade. Every number has to come back exactly as it was entered.
+
+  - id: thumbnails
+    situation: An online store shows tiny preview pictures of 100 products on one page.
+    best: lossy
+    why: The pictures are tiny, so lost detail is hard to see, and 100 smaller files make the page load much faster.
+
+  - id: hurricane
+    situation: Forecasters are measuring the eye of a hurricane in satellite images as it heads toward Florida.
+    best: lossless
+    why: Forecasters measure small details, and their measurements affect warnings, so lossless is the safer choice. A lossy copy could still be fine for a quick preview in a weather app.

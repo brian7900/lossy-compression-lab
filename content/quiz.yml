@@ -1,0 +1,87 @@
+# "Check your understanding" questions.
+#   id:      a short name with no spaces (used to save the student's answer)
+#   prompt:  the question
+#   choices: exactly 4, in order A, B, C, D. Each has its text and "why",
+#            which explains why that choice is right or wrong.
+#   answer:  the letter of the correct choice
+# Keep the correct letters mixed up: no letter should be right more than about a third of the time.
+# Text with a colon followed by a space (": ") or a "#" needs quotes around it.
+
+questions:
+  - id: what-is-lossy
+    prompt: Which statement best describes lossy compression?
+    choices:
+      - text: It makes a file smaller, and the original can always be rebuilt exactly.
+        why: That describes lossless compression, like the dictionary in the Lossless Compression lab.
+      - text: It makes a file smaller by throwing away some information, so only an approximation of the original can be rebuilt.
+        why: Right. The information that's thrown away is gone for good, so the result can only be close to the original.
+      - text: It makes a file bigger so that the data is less likely to be damaged.
+        why: Compression makes data smaller. Adding extra data to protect against errors is a different idea.
+      - text: It only works on text, not on images, audio or video.
+        why: It's the other way around. Lossy compression is used mostly on images, audio and video, where small losses are hard to notice.
+    answer: B
+
+  - id: block-bytes
+    prompt: A photo is 400 pixels wide and 300 pixels tall, and each pixel uses 3 bytes. The image lab compresses it with a block size of 4, storing each 4 × 4 block as one 3-byte color. How many bytes does the compressed version use?
+    choices:
+      - text: 90,000 bytes
+        why: That divides the original by 4. But a 4 × 4 block holds 16 pixels, so there are 16 times fewer colors to store, not 4.
+      - text: 360,000 bytes
+        why: That's the original size (400 × 300 × 3). Compression should make it smaller.
+      - text: 22,500 bytes
+        why: Right. The photo becomes 100 × 75 = 7,500 blocks, and each block is 3 bytes, so 7,500 × 3 = 22,500 bytes.
+      - text: 7,500 bytes
+        why: That's the number of blocks (100 × 75). Each block still needs 3 bytes for its color.
+    answer: C
+
+  - id: lossy-vs-lossless-size
+    prompt: Compared with lossless compression, lossy compression usually...
+    choices:
+      - text: reduces the number of bits more.
+        why: Right. Because lossy compression can throw information away, it can usually shrink data much more than lossless compression can.
+      - text: lets you rebuild the original exactly.
+        why: Only lossless compression guarantees that. Lossy compression gives back an approximation.
+      - text: makes the file bigger.
+        why: Both kinds of compression aim to make data smaller.
+      - text: can only shrink data that has repeated patterns.
+        why: Pattern-finding is how the lossless dictionary works. Lossy compression can shrink data with no repeats by dropping detail.
+    answer: A
+
+  - id: choose-lossless
+    prompt: In which situation is lossless compression the best choice?
+    choices:
+      - text: Streaming a live basketball game to phones with slow connections
+        why: Speed matters most for live video, and viewers won't notice small losses, so lossy is the usual choice.
+      - text: Posting a short video clip to social media
+        why: Social media apps compress videos with lossy compression so they upload and load quickly.
+      - text: Playing background music in a video game
+        why: Players rarely notice the difference in background music, so lossy compression saves space without hurting the game.
+      - text: Sending a file of a store's sales records to its accountant
+        why: Right. Every number has to come back exactly, so lossless compression is the best choice.
+    answer: D
+
+  - id: redundancy
+    prompt: Two text files are each 10,000 bytes. File 1 is the word "ha" and a space, repeated over and over. File 2 is random letters. Using the dictionary method from the Lossless Compression lab, which file can be compressed more?
+    choices:
+      - text: File 2, because random letters hold more information
+        why: Random letters have almost no repeated patterns, so the dictionary method can barely shrink them.
+      - text: File 1, because it repeats the same pattern over and over
+        why: Right. How much a file shrinks depends on how much repetition it has, and File 1 is almost all repetition.
+      - text: Both the same, because they're the same size
+        why: Starting size doesn't decide it. The amount of repetition in the data does.
+      - text: Neither, because text files can't be compressed
+        why: Text compresses well when it repeats. You did it in the Lossless Compression lab.
+    answer: B
+
+  - id: squeezer
+    prompt: The warm-up squeezer turns bat, bet, bit, beat and but all into "bt". What does that show?
+    choices:
+      - text: The squeezer is lossless, because the squeezed text is shorter.
+        why: Being shorter makes it compression, but lossless also means you can always rebuild the original. You can't here.
+      - text: The squeezer isn't compression at all, because the result still uses letters.
+        why: It is compression. The result uses fewer characters, so it takes fewer bytes.
+      - text: The squeezer is lossy, because different words can squeeze to the same result, so you can't always rebuild the original.
+        why: Right. Once five words all become "bt", nothing tells you which word it was.
+      - text: The squeezer makes text bigger.
+        why: Removing vowels always leaves the same number of characters or fewer.
+    answer: C

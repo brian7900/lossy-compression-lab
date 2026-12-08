@@ -1,0 +1,33 @@
+# Pictures for the image lab. Only use pictures that are in the public domain,
+# CC0, or made by you, because this page is public.
+#
+# To add a picture: upload it to the assets/images folder (keep it under about
+# 500 pixels on its longest side), then copy one block below and change it.
+#   title:  the name in the drop-down menu
+#   file:   where the picture is, starting with assets/images/
+#   credit: who made it and its license, shown under the picture
+
+images:
+  - title: Cat
+    file: assets/images/cat.jpg
+    credit: Photo by Stéfan van der Walt, CC0 (no rights reserved)
+
+  - title: Rocket launch
+    file: assets/images/rocket.jpg
+    credit: Photo by SpaceX, public domain
+
+  - title: Espresso
+    file: assets/images/coffee.jpg
+    credit: Photo by Rachel Michetti, CC0 (no rights reserved)
+
+  - title: Eye chart
+    file: assets/images/eye-chart.png
+    credit: Made for this page
+
+  - title: Deep space
+    file: assets/images/deep-field.jpg
+    credit: Hubble Ultra Deep Field by NASA, public domain
+
+  - title: Beach sunset
+    file: assets/images/beach.png
+    credit: Made for this page

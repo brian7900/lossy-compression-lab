@@ -1,0 +1,17 @@
+# Sentences for the warm-up "squeezer".
+# The squeezer keeps the first letter of every word and removes the vowels
+# (a, e, i, o, u) from the rest of the word. Every character counts as 1 byte.
+#
+# To add a sentence, copy a "- text:" line and change the words.
+# "note" is optional: it appears under the result when students pick that sentence.
+
+examples:
+  - text: Meet me by the main gate after school.
+
+  - text: Please bring a pencil and your charger to class tomorrow.
+
+  - text: I bet the bat will beat the boat.
+    note: Bet, bat, beat and boat all squeeze to the same thing. Which word was which?
+
+  - text: My dad made a mad mud pie.
+    note: Dad, made, mad and mud all lose their vowels. Could you rebuild this sentence if you'd never seen it?
