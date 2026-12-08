@@ -92,6 +92,8 @@ assets/vendor/           js-yaml (reads the content files) and its license
 tools/check.mjs          checks the content files and the math: run `node tools/check.mjs`
 ```
 
+The page's code files are loaded with a version tag (`?v=2` in `index.html` and at the top of `assets/js/app.js`). Whenever a code file changes, the tag goes up by one, so browsers fetch the new code right away instead of using a copy saved from an earlier visit. Content files don't need this: the page always asks for the newest ones.
+
 `tools/check.mjs` checks every content file, confirms each picture file exists, works out the quiz answers that involve math, and makes sure no answer letter is correct more than 35% of the time.
 
 ## Credits

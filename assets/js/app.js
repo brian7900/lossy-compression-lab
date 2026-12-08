@@ -1,7 +1,7 @@
 // Lossy Compression lab: warm-up squeezer, image lab, lossless-or-lossy cards and a short quiz.
 import { load as yamlLoad, CORE_SCHEMA } from '../vendor/js-yaml.mjs';
-import { squeeze, byteLength, BLOCK_SIZES, imageBytes, pixelate, percentSmaller, formatPct, commas, imageAddress } from './lossy.js';
-import * as store from './store.js';
+import { squeeze, byteLength, BLOCK_SIZES, imageBytes, pixelate, percentSmaller, formatPct, commas, imageAddress } from './lossy.js?v=2';
+import * as store from './store.js?v=2';
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
